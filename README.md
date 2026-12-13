@@ -21,9 +21,10 @@ not tested here.
   (`backend = "userspace"`), it runs `yeetmoused` with no out-of-tree kernel
   module required. Set `backend = "kernel"` to build and load `yeetmouse.ko`
   for the kernel your system boots. Both modes install `yeetmouse` (GUI),
+  `yeetmouse-tray` (optional SNI system tray companion via `hardware.yeetmouse.tray.enable`),
   `yeetmousectl`, and `/etc/yeetmouse` seeding.
 - `packages.yeetmouse`, also the default package, holds `yeetmoused`,
-  `yeetmousectl`, and the `yeetmouse` GUI.
+  `yeetmousectl`, `yeetmouse-tray`, and the `yeetmouse` GUI.
 - `packages.yeetmouse-driver` builds the optional out-of-tree kernel module
   against `linuxPackages`.
 - `overlays.default` adds `pkgs.yeetmouse` and `pkgs.yeetmouse-driver` (built
@@ -77,7 +78,8 @@ sit under `hardware.yeetmouse`.
 | `rawAccel` | A Raw Accel 1.7 `settings.json`, converted when the system is built |
 | `defaultConfig` | A config file in `yeetmousectl`'s format, for every mouse `devices.conf` does not list |
 | `profiles` | Named profiles, one file each |
-| `devices` | A `devices.conf`, one line per mouse |
+| `devices` | A `devices.conf`, one line per mouse (with optional serial `uniq=` and `name=` across transports) |
+| `tray.enable` | Auto-start `yeetmouse-tray` (`StatusNotifierItem`) as a graphical user systemd service |
 | `mode`, `sensitivity` | The curve and the base sensitivity written as Nix options, used when no file gives the default config |
 
 From a Raw Accel export:

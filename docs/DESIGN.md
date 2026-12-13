@@ -11,7 +11,7 @@ stays the one place they change.
 
 The fork is the flake input `yeetmouse-src`, taken as plain source. `flake.nix`
 calls the fork's `nix/package.nix` for `yeetmouse` (the userspace daemon,
-`yeetmousectl`, and GUI with no kernel dependency) and `nix/driver.nix` for
+`yeetmousectl`, `yeetmouse-tray`, and GUI with no kernel dependency) and `nix/driver.nix` for
 `yeetmouse-driver` (built against `pkgs.linuxPackages.kernel`), both stamped
 with the pinned commit's short revision. It imports the fork's `nix/module.nix`
 with the same short revision.
@@ -47,6 +47,9 @@ and mouse event nodes, or `/dev/yeetmouse` and sysfs in kernel mode) and runs
 2. It runs `yeetmousectl touchpads --record` (touchpad resolution failures do
    not fail the unit).
 3. It runs `yeetmousectl load`.
+4. When `hardware.yeetmouse.tray.enable` is true, it registers a graphical
+   user systemd service running `yeetmouse-tray` (`StatusNotifierItem` + D-BusMenu)
+   for in-memory pause/resume and quick profile switching.
 
 Seeding copies a file only when it is missing, so the GUI owns it afterwards.
 The default config is seeded as `/etc/yeetmouse/default.conf`, which

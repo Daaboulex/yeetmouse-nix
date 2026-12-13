@@ -347,3 +347,9 @@ Type: `floating point number`. Default: `0.0`.
 Mouse base sensitivity
 
 Type: `floating point number or (Anisotropic sensitivity, separating X and Y movement)`. Default: `1.0`.
+
+### `hardware.yeetmouse.tray.enable`
+
+Whether to enable the YeetMouse StatusNotifierItem tray companion in graphical user sessions.
+
+Type: `boolean`. Default: `false`.
