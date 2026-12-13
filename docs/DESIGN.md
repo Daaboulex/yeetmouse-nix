@@ -10,13 +10,15 @@ flake fetches them at the pinned commit and adds nothing of its own, so the fork
 stays the one place they change.
 
 The fork is the flake input `yeetmouse-src`, taken as plain source. `flake.nix`
-calls the fork's `nix/package.nix` with the kernel of `pkgs.linuxPackages` and
-the pinned commit's short revision, which becomes the package version. It
-imports the fork's `nix/module.nix` with the same short revision.
+calls the fork's `nix/package.nix` for `yeetmouse` (the userspace daemon,
+`yeetmousectl`, and GUI with no kernel dependency) and `nix/driver.nix` for
+`yeetmouse-driver` (built against `pkgs.linuxPackages.kernel`), both stamped
+with the pinned commit's short revision. It imports the fork's `nix/module.nix`
+with the same short revision.
 
-The package is built for the kernel it is given. The flake's own package and
-the overlay's `pkgs.yeetmouse` are given `linuxPackages`. The module gives its
-copy the kernel the system boots.
+Userspace packages do not depend on a kernel tree at all. Only the optional
+`yeetmouse-driver` package, overlay output, and `hardware.yeetmouse.backend = "kernel"`
+module mode compile against kernel headers.
 
 ## Both architectures
 
@@ -28,21 +30,22 @@ portable C.
 The module seeds the default config, the profiles and `devices.conf` from files
 or a Raw Accel export, and loads them at boot.
 
-It builds its own copy of the package against `config.boot.kernelPackages`, so
-the driver matches the kernel the system boots. It adds that package to `boot.extraModulePackages` and to
-`environment.systemPackages`, and names `yeetmouse` in `boot.kernelModules`.
+When `hardware.yeetmouse.backend = "userspace"` (default), it runs
+`yeetmoused.service` with `EVIOCGRAB` and uinput mirrors, compiling and
+loading no out-of-tree kernel module. When `backend = "kernel"`, it builds
+`yeetmouse-driver` against `config.boot.kernelPackages`, adds it to
+`boot.extraModulePackages`, and loads `yeetmouse` in `boot.kernelModules`.
 
-It creates the group `yeetmouse`. A udev rule gives that group the driver's
-device with mode 0660 and starts `yeetmouse.service` when the device appears.
-
-The service runs three steps:
+In both modes it creates the `yeetmouse` group (giving udev access to `/dev/uinput`
+and mouse event nodes, or `/dev/yeetmouse` and sysfs in kernel mode) and runs
+`yeetmouse.service`:
 
 1. It creates `/etc/yeetmouse` and `/etc/yeetmouse/profiles` for the group, runs
-   `yeetmousectl setup /etc --seed` with the files built for this system, and
-   hands the driver's parameters under `/sys/module/yeetmouse/parameters` to
-   the group.
-2. It runs `yeetmousectl touchpads --record`. A failure here does not fail the
-   service.
+   `yeetmousectl setup /etc --seed` with the files built for this system, and in
+   kernel mode grants the group write permissions under
+   `/sys/module/yeetmouse/parameters`.
+2. It runs `yeetmousectl touchpads --record` (touchpad resolution failures do
+   not fail the unit).
 3. It runs `yeetmousectl load`.
 
 Seeding copies a file only when it is missing, so the GUI owns it afterwards.

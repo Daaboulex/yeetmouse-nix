@@ -6,9 +6,20 @@ Every option the modules of this flake declare. This file is generated from the 
 
 ### `hardware.yeetmouse.enable`
 
-Enable yeetmouse kernel module to add configurable mouse acceleration
+Enable yeetmouse to add configurable mouse acceleration
 
 Type: `boolean`. Default: `false`.
+
+### `hardware.yeetmouse.backend`
+
+Which implementation applies the acceleration. "userspace" runs
+yeetmoused, which grabs the mice and re-emits accelerated packets
+through virtual devices; it works on kernels that refuse out-of-tree
+modules and on locked-down or anti-cheat kernels. "kernel" loads the
+yeetmouse module instead, which filters the mice inside the input
+core; it needs the module to build against the running kernel.
+
+Type: `one of "userspace", "kernel"`. Default: `"userspace"`.
 
 ### `hardware.yeetmouse.defaultConfig`
 
@@ -67,7 +78,7 @@ Type: `floating point number`. Default: `2.0`.
 
 ### `hardware.yeetmouse.mode.classic.smoothCap`
 
-Only used when useSmoothing is enabled, it a applies a smooth cap to the set value
+Smooth cap target sensitivity when useSmoothing is enabled
 
 Type: `floating point number`. Default: `6.0`.
 
@@ -124,7 +135,7 @@ Type: `floating point number`. Default: `0.15`.
 
 ### `hardware.yeetmouse.mode.linear.smoothCap`
 
-Only used when useSmoothing is enabled, it a applies a smooth cap to the set value
+Smooth cap target sensitivity when useSmoothing is enabled
 
 Type: `floating point number`. Default: `6.0`.
 
@@ -226,7 +237,7 @@ Type: `floating point number`. Default: `1.0`.
 
 ### `hardware.yeetmouse.mode.power.smoothCap`
 
-Only used when useSmoothing is enabled, it a applies a smooth cap to the set value
+Smooth cap target sensitivity when useSmoothing is enabled
 
 Type: `floating point number`. Default: `6.0`.
 
