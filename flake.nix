@@ -1,5 +1,5 @@
 {
-  description = "YeetMouse from the Daaboulex fork: kernel mouse acceleration with Raw Accel parity, profiles, per-device curves and a GUI";
+  description = "YeetMouse from the Daaboulex fork: mouse acceleration with Raw Accel parity, profiles, per-device curves, a GUI and selectable userspace/kernel backends";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -23,13 +23,19 @@
     inputs@{ flake-parts, ... }:
     let
       src = inputs.yeetmouse-src;
+      shortRev = src.shortRev or src.dirtyShortRev or "dev";
       yeetmouseFor =
         pkgs:
         pkgs.callPackage "${src}/nix/package.nix" {
-          inherit (pkgs.linuxPackages) kernel;
-          inherit (src) shortRev;
+          inherit shortRev;
         };
-      module = import "${src}/nix/module.nix" src.shortRev;
+      yeetmouseDriverFor =
+        pkgs:
+        pkgs.callPackage "${src}/nix/driver.nix" {
+          inherit (pkgs.linuxPackages) kernel;
+          inherit shortRev;
+        };
+      module = import "${src}/nix/module.nix" shortRev;
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
@@ -47,7 +53,10 @@
 
       flake = {
         nixosModules.default = module;
-        overlays.default = final: _prev: { yeetmouse = yeetmouseFor final; };
+        overlays.default = final: _prev: {
+          yeetmouse = yeetmouseFor final;
+          yeetmouse-driver = yeetmouseDriverFor final;
+        };
       };
 
       perSystem =
@@ -72,12 +81,21 @@
           packages = {
             default = yeetmouseFor pkgs;
             yeetmouse = yeetmouseFor pkgs;
+            yeetmouse-driver = yeetmouseDriverFor pkgs;
           };
           checks = {
             module-eval-nixos = inputs.std.lib.nixosModuleCheck {
               inherit (inputs) nixpkgs;
               inherit system module;
               config.hardware.yeetmouse.enable = true;
+            };
+            module-eval-kernel = inputs.std.lib.nixosModuleCheck {
+              inherit (inputs) nixpkgs;
+              inherit system module;
+              config.hardware.yeetmouse = {
+                enable = true;
+                backend = "kernel";
+              };
             };
             raw-accel-seed = seeded.config.systemd.units."yeetmouse.service".unit;
           };
