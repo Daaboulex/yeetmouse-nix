@@ -156,11 +156,11 @@
     "yeetmouse-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797183954,
-        "narHash": "sha256-ew/qKyVfaJb2Gh7Vl+I8PRAywK/r3G+MS25A1GSl3Fw=",
+        "lastModified": 1797187469,
+        "narHash": "sha256-KtyZ3ppH4jnbtERv1kdHGGUiNveiwF/f/L7C9146BiM=",
         "owner": "Daaboulex",
         "repo": "YeetMouse",
-        "rev": "1830689aca970bbd01599145692c8493b7b8a8dc",
+        "rev": "48480331289ea029ac8c424165c4c8273a1db12b",
         "type": "github"
       },
       "original": {
